@@ -132,10 +132,16 @@ function runCommand(command: string, useSpawn = true): Promise<string> {
 const lastEditsCache: Record<string, string> = {}
 export async function loadLastEdits() {
 	console.log('Loading Git File Tree...')
-	const firstCommand = 'git ls-tree -r --name-only HEAD ../data'
-	const files = (await runCommand(firstCommand)).split('\n')
-	const secondCommand = 'git ls-tree -r --name-only HEAD ../data-asia'
-	files.push(...(await runCommand(secondCommand)).split('\n'))
+	let files: string[]
+	try {
+		const firstCommand = 'git ls-tree -r --name-only HEAD ../data'
+		files = (await runCommand(firstCommand)).split('\n')
+		const secondCommand = 'git ls-tree -r --name-only HEAD ../data-asia'
+		files.push(...(await runCommand(secondCommand)).split('\n'))
+	} catch {
+		console.warn('Git history is unavailable; card edit timestamps will use the current time')
+		return
+	}
 	console.log('Loaded files tree', files.length, 'files')
 	console.log('Loading their last edit time')
 	let processed = 0
